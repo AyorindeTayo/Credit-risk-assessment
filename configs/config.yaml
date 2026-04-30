@@ -1,0 +1,72 @@
+project:
+  name: mlops-credit-risk
+  version: "1.0.0"
+  description: "MLOps pipeline for credit risk prediction and business strategy optimization"
+
+data:
+  raw_path: "data/raw/application_train.csv"
+  processed_path: "data/processed/"
+  kaggle_dataset: "home-credit-default-risk"
+  target_column: "TARGET"
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+
+features:
+  numeric_cols:
+    - AMT_INCOME_TOTAL
+    - AMT_CREDIT
+    - AMT_ANNUITY
+    - AMT_GOODS_PRICE
+    - DAYS_BIRTH
+    - DAYS_EMPLOYED
+    - EXT_SOURCE_1
+    - EXT_SOURCE_2
+    - EXT_SOURCE_3
+    - DAYS_ID_PUBLISH
+  categorical_cols:
+    - CODE_GENDER
+    - FLAG_OWN_CAR
+    - FLAG_OWN_REALTY
+    - NAME_INCOME_TYPE
+    - NAME_EDUCATION_TYPE
+    - NAME_FAMILY_STATUS
+
+model:
+  name: "XGBoostCreditClassifier"
+  algorithm: "xgboost"
+  hyperparameters:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 10
+    use_label_encoder: false
+    eval_metric: "auc"
+    random_state: 42
+
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_name: "credit-risk-optimization"
+  model_registry_name: "CreditRiskModel"
+  artifact_location: "mlruns"
+
+monitoring:
+  drift_threshold_psi: 0.2
+  drift_threshold_ks: 0.1
+  performance_degradation_threshold: 0.05
+  monitoring_window_days: 7
+  alert_email: "mlops@yourorganisation.com"
+
+business:
+  average_loan_amount: 500000
+  profit_margin_good_loan: 0.08
+  loss_rate_bad_loan: 0.45
+  approval_threshold: 0.35
+
+serving:
+  host: "0.0.0.0"
+  port: 8080
+  workers: 4
+  timeout: 60
